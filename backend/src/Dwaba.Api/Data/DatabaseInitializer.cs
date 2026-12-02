@@ -1,0 +1,18 @@
+using Microsoft.EntityFrameworkCore;
+
+namespace Dwaba.Api.Data;
+
+/// <summary>Brings the schema up to date at startup, then seeds reference and demo data.</summary>
+public static class DatabaseInitializer
+{
+    public static async Task InitializeAsync(WebApplication app)
+    {
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        if (db.Database.GetMigrations().Any())
+            await db.Database.MigrateAsync();
+        else
+            await db.Database.EnsureCreatedAsync();
+        await DbSeeder.SeedAsync(scope.ServiceProvider, app.Environment.IsDevelopment());
+    }
+}

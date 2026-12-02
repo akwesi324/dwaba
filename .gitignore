@@ -1,0 +1,28 @@
+# .NET
+bin/
+obj/
+*.user
+[Dd]ebug/
+[Rr]elease/
+.vs/
+backend/src/Dwaba.Api/App_Data/
+
+# Node / Expo / Vite
+node_modules/
+.expo/
+dist/
+dist-ssr/
+web-build/
+*.local
+.env
+
+# DB
+*.db
+*.db-shm
+*.db-wal
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
