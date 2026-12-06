@@ -130,6 +130,12 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
+  restockListing: (id: string, quantityToAdd: number) =>
+    request<ListingCardDto>(`/api/listings/${id}/restock`, {
+      method: 'POST',
+      body: JSON.stringify({ quantityToAdd }),
+    }),
+
   // Orders & Escrow
   createOrder: (payload: {
     listingId: string;

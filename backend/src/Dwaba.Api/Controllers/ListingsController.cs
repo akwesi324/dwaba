@@ -34,7 +34,7 @@ public class ListingsController(
 
         var q = db.Listings
             .Include(l => l.Crop).Include(l => l.Region).Include(l => l.Farmer).Include(l => l.Photos)
-            .Where(l => l.Status == ListingStatus.Active && l.QuantityAvailable > 0
+            .Where(l => (l.Status == ListingStatus.Active || l.Status == ListingStatus.SoldOut)
                         && l.Farmer.VerificationStatus == VerificationStatus.Approved);
 
         if (!string.IsNullOrWhiteSpace(crop))
@@ -60,8 +60,24 @@ public class ListingsController(
         }).ToList();
 
         var total = withDistance.Count;
-        var items = withDistance.Skip((page - 1) * pageSize).Take(pageSize)
-            .Select(x => Mapper.Card(x.L, now, x.D)).ToList();
+        var pageEntries = withDistance.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+        var soldOutIds = pageEntries.Where(x => x.L.QuantityAvailable <= 0 || x.L.Status == ListingStatus.SoldOut)
+            .Select(x => x.L.Id).ToList();
+
+        var orderStats = soldOutIds.Count == 0
+            ? new Dictionary<Guid, (int Count, int Units)>()
+            : (await db.Orders.Where(o => soldOutIds.Contains(o.ListingId) && o.CreatedAt >= now.AddDays(-7))
+                .GroupBy(o => o.ListingId)
+                .Select(g => new { g.Key, Count = g.Count(), Units = g.Sum(x => x.Quantity) })
+                .ToListAsync(ct))
+                .ToDictionary(x => x.Key, x => (x.Count, x.Units));
+
+        var items = pageEntries.Select(x =>
+        {
+            var stats = orderStats.TryGetValue(x.L.Id, out var s) ? s : (0, 0);
+            var pred = RestockPredictor.Predict(x.L, stats.Item1, stats.Item2, now);
+            return Mapper.Card(x.L, now, x.D, pred);
+        }).ToList();
         return Ok(new { total, page, pageSize, items });
     }
 
@@ -78,7 +94,13 @@ public class ListingsController(
 
         double? d = lat is { } la && lng is { } lo && GeoDistance.IsValidLat(la) && GeoDistance.IsValidLon(lo)
             ? GeoDistance.Km(la, lo, l.Latitude, l.Longitude) : null;
-        return Ok(Mapper.Detail(l, clock.UtcNow, d));
+        var now = clock.UtcNow;
+        var stats = await db.Orders.Where(o => o.ListingId == l.Id && o.CreatedAt >= now.AddDays(-7))
+            .GroupBy(_ => 1)
+            .Select(g => new { Count = g.Count(), Units = g.Sum(x => x.Quantity) })
+            .FirstOrDefaultAsync(ct);
+        var pred = RestockPredictor.Predict(l, stats?.Count ?? 0, stats?.Units ?? 0, now);
+        return Ok(Mapper.Detail(l, now, d, pred));
     }
 
     [Authorize(Roles = "Farmer")]
@@ -146,6 +168,20 @@ public class ListingsController(
         l.Status = dto.Status; l.UpdatedAt = clock.UtcNow;
         await db.SaveChangesAsync(ct);
         return Ok(new { l.Id, status = l.Status.ToString() });
+    }
+
+    [Authorize(Roles = "Farmer")]
+    [HttpPost("{id:guid}/restock")]
+    public async Task<IActionResult> Restock(Guid id, RestockListingDto dto, CancellationToken ct)
+    {
+        var l = await db.Listings.FirstOrDefaultAsync(x => x.Id == id && x.FarmerId == current.Id, ct);
+        if (l is null) return NotFound(new { error = "Listing not found." });
+        l.QuantityAvailable += dto.QuantityToAdd;
+        if (l.QuantityAvailable > 0 && l.Status == ListingStatus.SoldOut)
+            l.Status = ListingStatus.Active;
+        l.UpdatedAt = clock.UtcNow;
+        await db.SaveChangesAsync(ct);
+        return Ok(await LoadCardAsync(l.Id, ct));
     }
 
     [Authorize(Roles = "Farmer")]

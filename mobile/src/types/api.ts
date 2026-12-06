@@ -91,6 +91,9 @@ export interface ListingCardDto {
   region: string;
   distanceKm: number | null;
   previewUrl: string | null;
+  status: ListingStatus;
+  estimatedRestockAt: string | null;
+  estimatedRestockText: string | null;
 }
 
 export interface ListingDetailDto {
@@ -117,6 +120,8 @@ export interface ListingDetailDto {
   status: ListingStatus;
   distanceKm: number | null;
   photos: PhotoDto[];
+  estimatedRestockAt: string | null;
+  estimatedRestockText: string | null;
 }
 
 export interface OrderEventDto {

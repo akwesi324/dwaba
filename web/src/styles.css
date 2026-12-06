@@ -190,6 +190,8 @@ body {
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
 .card {
+  position: relative;
+  overflow: hidden;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -197,6 +199,40 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+.card.out-of-stock {
+  opacity: 0.88;
+  border-color: rgba(239, 68, 68, 0.45);
+}
+.oos-ribbon {
+  position: absolute;
+  top: 22px;
+  right: -38px;
+  width: 165px;
+  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+  text-align: center;
+  padding: 5px 0;
+  transform: rotate(35deg);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  z-index: 5;
+  pointer-events: none;
+}
+.restock-pill {
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(0, 230, 118, 0.38);
+  color: var(--accent);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .price { font-size: 16px; font-weight: 800; color: var(--accent); }

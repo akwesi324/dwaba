@@ -137,6 +137,15 @@ export default function App() {
     loadMarket();
   }, [loadMarket]);
 
+  // Live stock refresh every 10 seconds while browsing Market
+  useEffect(() => {
+    if (tab !== 'market') return;
+    const id = setInterval(() => {
+      loadMarket();
+    }, 10000);
+    return () => clearInterval(id);
+  }, [tab, loadMarket]);
+
   useEffect(() => {
     if (tab === 'orders') loadOrders();
     if (tab === 'harvests') loadFarmerListings();
@@ -181,9 +190,8 @@ export default function App() {
         buyerNote: buyerNote.trim() || undefined,
       });
       setDetail(null);
-      notify('Order placed! Funds enter escrow once the farmer accepts.');
-      loadMarket();
-      setTab('orders');
+      await loadMarket();
+      notify('Purchase placed! Stock updated and funds enter escrow once the farmer accepts.');
     } catch (e: any) {
       setError(e?.message || 'Order failed');
     }
@@ -326,32 +334,44 @@ export default function App() {
               </div>
 
               <div className="grid">
-                {listings.map((l) => (
-                  <div className="card" key={l.id}>
-                    <div className="row-between">
-                      <h3>{l.crop}</h3>
-                      <span className="price">{l.price} / {l.unit}</span>
+                {listings.map((l) => {
+                  const isOut = l.quantityAvailable <= 0 || l.status === 'SoldOut';
+                  return (
+                    <div className={`card ${isOut ? 'out-of-stock' : ''}`} key={l.id}>
+                      {isOut && <div className="oos-ribbon">OUT OF STOCK</div>}
+                      <div className="row-between">
+                        <h3>{l.crop}</h3>
+                        <span className="price">{l.price} / {l.unit}</span>
+                      </div>
+                      <div className="muted">
+                        {l.farmerName} • {l.region}
+                      </div>
+                      <div className="row-between">
+                        <span className={`badge ${l.perishable ? 'warn' : ''}`}>
+                          {l.freshnessDaysLeft > 0 ? `${l.freshnessDaysLeft}d freshness left` : 'Harvested today'}
+                        </span>
+                        <span className="muted">
+                          {isOut ? '0 left' : `${l.quantityAvailable} ${l.unit}(s) left`}
+                        </span>
+                      </div>
+                      {isOut && (
+                        <div className="restock-pill">
+                          {l.estimatedRestockText || 'ML Estimate: Back in stock soon'}
+                        </div>
+                      )}
+                      <button
+                        className="btn"
+                        disabled={isOut}
+                        onClick={async () => {
+                          setDetail(await api.getListingDetail(l.id));
+                          setOrderQty('5');
+                        }}
+                      >
+                        {isOut ? 'Out of Stock' : 'Inspect & Order'}
+                      </button>
                     </div>
-                    <div className="muted">
-                      {l.farmerName} • {l.region}
-                    </div>
-                    <div className="row-between">
-                      <span className={`badge ${l.perishable ? 'warn' : ''}`}>
-                        {l.freshnessDaysLeft > 0 ? `${l.freshnessDaysLeft}d freshness left` : 'Harvested today'}
-                      </span>
-                      <span className="muted">{l.quantityAvailable} {l.unit}(s) left</span>
-                    </div>
-                    <button
-                      className="btn"
-                      onClick={async () => {
-                        setDetail(await api.getListingDetail(l.id));
-                        setOrderQty('5');
-                      }}
-                    >
-                      Inspect & Order
-                    </button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -455,7 +475,19 @@ export default function App() {
                     <h3>{l.crop}</h3>
                     <span className="price">{l.price} / {l.unit}</span>
                   </div>
-                  <div className="muted">{l.quantityAvailable} {l.unit}(s) • {l.region}</div>
+                  <div className="muted">{l.quantityAvailable} {l.unit}(s) • {l.region} • {l.status}</div>
+                  <button
+                    className="btn"
+                    onClick={() =>
+                      api.restockListing(l.id, 20).then(() => {
+                        notify(`Restocked +20 ${l.unit}(s) of ${l.crop}`);
+                        loadFarmerListings();
+                        loadMarket();
+                      })
+                    }
+                  >
+                    + Restock (+20)
+                  </button>
                 </div>
               ))}
             </div>

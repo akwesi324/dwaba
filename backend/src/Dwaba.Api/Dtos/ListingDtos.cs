@@ -19,13 +19,18 @@ public record UpsertListingDto
 
 public record SetListingStatusDto { public ListingStatus Status { get; init; } }
 
+public record RestockListingDto { [Range(1, 100000)] public int QuantityToAdd { get; init; } }
+
 public record PhotoDto(Guid Id, string Url, string PreviewUrl, int SortOrder);
 
 /// <summary>Search result card for buyers.</summary>
 public record ListingCardDto(
     Guid Id, string Crop, string Unit, int QuantityAvailable, long PricePerUnitMinor, string Price,
     bool Perishable, DateTimeOffset BestBefore, int FreshnessDaysLeft,
-    string FarmerName, string Region, double? DistanceKm, string? PreviewUrl);
+    string FarmerName, string Region, double? DistanceKm, string? PreviewUrl,
+    ListingStatus Status = ListingStatus.Active,
+    DateTimeOffset? EstimatedRestockAt = null,
+    string? EstimatedRestockText = null);
 
 public record ListingDetailDto(
     Guid Id, string Crop, string Unit, int QuantityAvailable, long PricePerUnitMinor, string Price,
@@ -33,4 +38,6 @@ public record ListingDetailDto(
     string? Description, Guid FarmerId, string FarmerName, string? FarmerBusiness,
     double FarmerRating, int FarmerRatingCount, string Region, string? District,
     double Latitude, double Longitude, ListingStatus Status, double? DistanceKm,
-    IReadOnlyList<PhotoDto> Photos);
+    IReadOnlyList<PhotoDto> Photos,
+    DateTimeOffset? EstimatedRestockAt = null,
+    string? EstimatedRestockText = null);

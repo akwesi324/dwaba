@@ -203,36 +203,56 @@ export const MarketScreen: React.FC<Props> = ({ me, onRequireLogin, onOrderCreat
               <Text style={styles.muted}>No active listings match your filter.</Text>
             </View>
           }
-          renderItem={({ item }) => (
-            <TouchableOpacity style={styles.card} onPress={() => openDetail(item.id)}>
-              <View style={styles.cardTop}>
-                <View>
-                  <Text style={styles.cropTitle}>{item.crop}</Text>
-                  <Text style={styles.farmerText}>
-                    {item.farmerName} • {item.region}
-                    {item.distanceKm !== null ? ` (${item.distanceKm.toFixed(1)} km)` : ''}
-                  </Text>
+          renderItem={({ item }) => {
+            const isOut = item.quantityAvailable <= 0 || item.status === 'SoldOut';
+            return (
+              <TouchableOpacity
+                style={[styles.card, isOut && styles.cardOutOfStock]}
+                disabled={isOut}
+                onPress={() => openDetail(item.id)}
+              >
+                {isOut && (
+                  <View style={styles.oosRibbon}>
+                    <Text style={styles.oosRibbonText}>OUT OF STOCK</Text>
+                  </View>
+                )}
+                <View style={styles.cardTop}>
+                  <View>
+                    <Text style={styles.cropTitle}>{item.crop}</Text>
+                    <Text style={styles.farmerText}>
+                      {item.farmerName} • {item.region}
+                      {item.distanceKm !== null ? ` (${item.distanceKm.toFixed(1)} km)` : ''}
+                    </Text>
+                  </View>
+                  <View style={styles.priceBadge}>
+                    <Text style={styles.priceText}>{item.price}</Text>
+                    <Text style={styles.unitText}>per {item.unit}</Text>
+                  </View>
                 </View>
-                <View style={styles.priceBadge}>
-                  <Text style={styles.priceText}>{item.price}</Text>
-                  <Text style={styles.unitText}>per {item.unit}</Text>
-                </View>
-              </View>
 
-              <View style={styles.cardBottom}>
-                <View style={[styles.pill, item.perishable ? styles.pillWarn : styles.pillOk]}>
-                  <Text style={styles.pillText}>
-                    {item.freshnessDaysLeft > 0
-                      ? `${item.freshnessDaysLeft}d freshness left`
-                      : 'Harvested today'}
+                <View style={styles.cardBottom}>
+                  <View style={[styles.pill, item.perishable ? styles.pillWarn : styles.pillOk]}>
+                    <Text style={styles.pillText}>
+                      {item.freshnessDaysLeft > 0
+                        ? `${item.freshnessDaysLeft}d freshness left`
+                        : 'Harvested today'}
+                    </Text>
+                  </View>
+                  <Text style={styles.qtyText}>
+                    {isOut ? '0 left' : `${item.quantityAvailable} ${item.unit}(s) left`}
                   </Text>
                 </View>
-                <Text style={styles.qtyText}>
-                  {item.quantityAvailable} {item.unit}(s) left
-                </Text>
-              </View>
-            </TouchableOpacity>
-          )}
+
+                {isOut && (
+                  <View style={styles.restockPill}>
+                    <Text style={styles.restockPillText}>
+                      {item.estimatedRestockText || 'ML Estimate: Back in stock soon'}
+                    </Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+            );
+          }}
         />
       )}
 
@@ -331,8 +351,48 @@ const styles = StyleSheet.create({
   sortTextActive: { color: colors.white },
   listContent: { padding: 12, gap: 10 },
   card: {
-    backgroundColor: colors.card, borderRadius: 12, padding: 14,
-    borderWidth: 1, borderColor: colors.border,
+    position: 'relative',
+    overflow: 'hidden',
+    backgroundColor: colors.card,
+    borderRadius: 12,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  cardOutOfStock: {
+    opacity: 0.85,
+    borderColor: colors.danger,
+  },
+  oosRibbon: {
+    position: 'absolute',
+    top: 16,
+    right: -32,
+    width: 140,
+    backgroundColor: colors.danger,
+    paddingVertical: 4,
+    alignItems: 'center',
+    transform: [{ rotate: '35deg' }],
+    zIndex: 5,
+  },
+  oosRibbonText: {
+    color: colors.white,
+    fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 1,
+  },
+  restockPill: {
+    marginTop: 8,
+    backgroundColor: colors.primarySoft,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderWidth: 1,
+    borderColor: colors.primary,
+  },
+  restockPillText: {
+    color: colors.accent,
+    fontSize: 11,
+    fontWeight: '700',
   },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   cropTitle: { fontSize: 17, fontWeight: '700', color: colors.text },

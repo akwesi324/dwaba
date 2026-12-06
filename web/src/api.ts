@@ -79,6 +79,11 @@ export const api = {
     latitude: number;
     longitude: number;
   }) => req<ListingCardDto>('/api/listings', { method: 'POST', body: JSON.stringify(payload) }),
+  restockListing: (id: string, quantityToAdd: number) =>
+    req<ListingCardDto>(`/api/listings/${id}/restock`, {
+      method: 'POST',
+      body: JSON.stringify({ quantityToAdd }),
+    }),
 
   createOrder: (payload: {
     listingId: string;

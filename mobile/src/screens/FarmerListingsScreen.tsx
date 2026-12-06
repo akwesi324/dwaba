@@ -117,8 +117,18 @@ export const FarmerListingsScreen: React.FC<Props> = ({ me, onRequireLogin }) =>
                 <Text style={styles.price}>{item.price} / {item.unit}</Text>
               </View>
               <Text style={styles.mutedLeft}>
-                {item.quantityAvailable} {item.unit}(s) available • {item.region} • {item.freshnessDaysLeft}d left
+                {item.quantityAvailable} {item.unit}(s) available • {item.region} • {item.status}
               </Text>
+              <TouchableOpacity
+                style={[styles.btnPrimary, { marginTop: 8, alignSelf: 'flex-start' }]}
+                onPress={async () => {
+                  await api.restockListing(item.id, 20);
+                  Alert.alert('Restocked', `Added +20 ${item.unit}(s) of ${item.crop}.`);
+                  load();
+                }}
+              >
+                <Text style={styles.btnText}>+ Restock (+20)</Text>
+              </TouchableOpacity>
             </View>
           )}
         />

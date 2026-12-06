@@ -16,7 +16,7 @@ public static class Mapper
     public static CropDto Crop(Crop c) => new(c.Id, c.Name, c.Slug, c.DefaultUnit, c.Perishable, c.DefaultShelfLifeDays, c.Active);
     public static RegionDto Region(Region r) => new(r.Id, r.Name, r.District, r.Latitude, r.Longitude, r.Active);
 
-    public static ListingCardDto Card(Listing l, DateTimeOffset now, double? distanceKm)
+    public static ListingCardDto Card(Listing l, DateTimeOffset now, double? distanceKm, RestockPrediction? restock = null)
     {
         var preview = l.Photos.OrderBy(p => p.SortOrder).FirstOrDefault();
         return new ListingCardDto(
@@ -24,16 +24,21 @@ public static class Mapper
             l.Crop.Perishable, l.BestBefore, FreshnessDaysLeft(l, now),
             l.Farmer.BusinessName ?? l.Farmer.FullName ?? "Farmer", l.Region.Name,
             distanceKm is null ? null : Math.Round(distanceKm.Value, 1),
-            preview is null ? null : MediaUrl(preview.PreviewKey));
+            preview is null ? null : MediaUrl(preview.PreviewKey),
+            l.Status,
+            restock?.EstimatedRestockAt,
+            restock?.EstimatedRestockText);
     }
 
-    public static ListingDetailDto Detail(Listing l, DateTimeOffset now, double? distanceKm) => new(
+    public static ListingDetailDto Detail(Listing l, DateTimeOffset now, double? distanceKm, RestockPrediction? restock = null) => new(
         l.Id, l.Crop.Name, l.Unit.ToString(), l.QuantityAvailable, l.PricePerUnitMinor, Money.Format(l.PricePerUnitMinor),
         l.Crop.Perishable, l.HarvestDate, l.BestBefore, FreshnessDaysLeft(l, now), l.Description,
         l.FarmerId, l.Farmer.FullName ?? "Farmer", l.Farmer.BusinessName,
         Math.Round(l.Farmer.AverageRating, 2), l.Farmer.RatingCount, l.Region.Name, l.Region.District,
         l.Latitude, l.Longitude, l.Status, distanceKm is null ? null : Math.Round(distanceKm.Value, 1),
-        l.Photos.OrderBy(p => p.SortOrder).Select(Photo).ToList());
+        l.Photos.OrderBy(p => p.SortOrder).Select(Photo).ToList(),
+        restock?.EstimatedRestockAt,
+        restock?.EstimatedRestockText);
 
     public static DeliveryDto? Delivery(Delivery? d) => d is null ? null : new(
         d.Id, d.Status, d.DriverId, d.Driver?.FullName, d.FeeMinor, d.DropoffAddress, d.AssignedAt, d.PickedUpAt, d.DeliveredAt);
