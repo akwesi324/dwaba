@@ -36,26 +36,40 @@ body {
   transition: background 0.2s ease, color 0.2s ease;
 }
 
+/* Centered DWABA Header */
 .topbar {
   background: var(--header-grad);
   color: #ffffff;
-  padding: 14px 24px;
+  padding: 16px 24px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  border-bottom: 1px solid rgba(16, 185, 129, 0.25);
+  justify-content: center;
+  border-bottom: 1px solid rgba(16, 185, 129, 0.2);
 }
-.brand h1 { font-size: 22px; font-weight: 900; letter-spacing: 1px; color: #ffffff; }
-.brand p { font-size: 12px; color: #a7f3d0; }
-
-.nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.nav-btn {
-  background: rgba(255,255,255,0.1);
+.brand h1 {
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 3px;
   color: #ffffff;
-  border: 1px solid rgba(255,255,255,0.12);
-  padding: 8px 14px;
+  text-align: center;
+}
+
+/* Dedicated Navigation Bar Underneath */
+.navbar {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.nav-btn {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 7px 14px;
   border-radius: 8px;
   font-weight: 700;
   cursor: pointer;
@@ -68,36 +82,113 @@ body {
   border-color: transparent;
 }
 .theme-toggle {
-  background: rgba(16, 185, 129, 0.18);
-  color: #ffffff;
-  border: 1px solid rgba(0, 230, 118, 0.4);
-  padding: 8px 12px;
+  background: var(--primary-soft);
+  color: var(--text);
+  border: 1px solid var(--primary);
+  padding: 7px 12px;
   border-radius: 8px;
   font-weight: 700;
   cursor: pointer;
   font-size: 12px;
 }
 
-.main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; }
-.toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
-.chip {
-  border: 1px solid var(--border);
+.main { max-width: 1280px; margin: 0 auto; padding: 20px 16px 48px; }
+
+/* Market Layout with Collapsible Left Pane */
+.market-layout {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+}
+.filter-pane {
+  width: 260px;
+  flex-shrink: 0;
   background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.filter-pane.collapsed {
+  width: auto;
+  padding: 10px;
+}
+.pane-toggle-btn {
+  width: 100%;
+  background: var(--aurora-grad);
+  color: #0b1410;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 800;
+  font-size: 12px;
+  cursor: pointer;
+  text-align: center;
+}
+.pane-section {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.pane-section-header {
+  width: 100%;
+  background: transparent;
+  border: none;
   color: var(--text);
-  padding: 6px 12px;
-  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  padding: 4px 0;
+}
+.pane-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.pane-item {
+  text-align: left;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
-.chip.active {
+.pane-item.active {
   background: var(--aurora-grad);
   color: #0b1410;
   border-color: transparent;
   font-weight: 800;
 }
 
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.market-content {
+  flex: 1;
+  min-width: 0;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@media (max-width: 768px) {
+  .market-layout { flex-direction: column; }
+  .filter-pane { width: 100%; }
+}
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
 .card {
   background: var(--card);
   border: 1px solid var(--border);

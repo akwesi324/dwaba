@@ -25,6 +25,9 @@ const DEMO_ACCOUNTS = [
 export default function App() {
   const [tab, setTab] = useState<Tab>('market');
   const [darkMode, setDarkMode] = useState(true);
+  const [paneOpen, setPaneOpen] = useState(true);
+  const [cropsOpen, setCropsOpen] = useState(true);
+  const [regionsOpen, setRegionsOpen] = useState(true);
   const [me, setMe] = useState<MeDto | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -214,103 +217,144 @@ export default function App() {
       <header className="topbar">
         <div className="brand">
           <h1>DWABA</h1>
-          <p>Ghana Fresh Produce Marketplace • Logistics • Escrow Safe-Pay</p>
         </div>
-        <nav className="nav">
-          <button className={`nav-btn ${tab === 'market' ? 'active' : ''}`} onClick={() => setTab('market')}>
-            Market
-          </button>
-          <button className={`nav-btn ${tab === 'orders' ? 'active' : ''}`} onClick={() => setTab('orders')}>
-            Orders & Escrow
-          </button>
-          <button className={`nav-btn ${tab === 'harvests' ? 'active' : ''}`} onClick={() => setTab('harvests')}>
-            Farmer Harvests
-          </button>
-          <button className={`nav-btn ${tab === 'admin' ? 'active' : ''}`} onClick={() => setTab('admin')}>
-            Admin Console
-          </button>
-          <button className={`nav-btn ${tab === 'account' ? 'active' : ''}`} onClick={() => setTab('account')}>
-            {me ? `${me.role}: ${me.fullName || me.phone}` : 'Sign In'}
-          </button>
-          <button className="theme-toggle" onClick={() => setDarkMode((d) => !d)}>
-            {darkMode ? '☀ Light' : '☾ Dark'}
-          </button>
-        </nav>
       </header>
+
+      <nav className="navbar">
+        <button className={`nav-btn ${tab === 'market' ? 'active' : ''}`} onClick={() => setTab('market')}>
+          Market
+        </button>
+        <button className={`nav-btn ${tab === 'orders' ? 'active' : ''}`} onClick={() => setTab('orders')}>
+          Orders & Escrow
+        </button>
+        <button className={`nav-btn ${tab === 'harvests' ? 'active' : ''}`} onClick={() => setTab('harvests')}>
+          Farmer Harvests
+        </button>
+        <button className={`nav-btn ${tab === 'admin' ? 'active' : ''}`} onClick={() => setTab('admin')}>
+          Admin Console
+        </button>
+        <button className={`nav-btn ${tab === 'account' ? 'active' : ''}`} onClick={() => setTab('account')}>
+          {me ? `${me.role}: ${me.fullName || me.phone}` : 'Sign In'}
+        </button>
+        <button className="theme-toggle" onClick={() => setDarkMode((d) => !d)}>
+          {darkMode ? '☀ Light' : '☾ Dark'}
+        </button>
+      </nav>
 
       <main className="main">
         {banner && <div className="ok-banner">{banner}</div>}
         {error && <div className="alert">{error}</div>}
 
         {tab === 'market' && (
-          <>
-            <div className="toolbar">
-              <button className={`chip ${!cropFilter ? 'active' : ''}`} onClick={() => setCropFilter('')}>
-                All Crops
+          <div className="market-layout">
+            <aside className={`filter-pane ${paneOpen ? '' : 'collapsed'}`}>
+              <button className="pane-toggle-btn" onClick={() => setPaneOpen((o) => !o)}>
+                {paneOpen ? '◀ Hide Filters' : '☰ Filters'}
               </button>
-              {crops.map((c) => (
-                <button
-                  key={c.id}
-                  className={`chip ${cropFilter === c.slug ? 'active' : ''}`}
-                  onClick={() => setCropFilter(cropFilter === c.slug ? '' : c.slug)}
-                >
-                  {c.name}
-                </button>
-              ))}
-            </div>
-            <div className="toolbar">
-              <button className={`chip ${!regionFilter ? 'active' : ''}`} onClick={() => setRegionFilter('')}>
-                All 16 Regions
-              </button>
-              {regions.map((r) => (
-                <button
-                  key={r.id}
-                  className={`chip ${regionFilter === r.id ? 'active' : ''}`}
-                  onClick={() => setRegionFilter(regionFilter === r.id ? '' : r.id)}
-                >
-                  {r.name}
-                </button>
-              ))}
-              <select
-                style={{ width: 170, marginTop: 0 }}
-                value={sort}
-                onChange={(e) => setSort(e.target.value as any)}
-              >
-                <option value="distance">Sort: Distance</option>
-                <option value="price">Sort: Price</option>
-                <option value="freshness">Sort: Freshness</option>
-              </select>
-            </div>
 
-            <div className="grid">
-              {listings.map((l) => (
-                <div className="card" key={l.id}>
-                  <div className="row-between">
-                    <h3>{l.crop}</h3>
-                    <span className="price">{l.price} / {l.unit}</span>
+              {paneOpen && (
+                <>
+                  <div className="pane-section">
+                    <button className="pane-section-header" onClick={() => setCropsOpen((o) => !o)}>
+                      <span>Available Crops ({crops.length})</span>
+                      <span>{cropsOpen ? '▾' : '▸'}</span>
+                    </button>
+                    {cropsOpen && (
+                      <div className="pane-list">
+                        <button
+                          className={`pane-item ${!cropFilter ? 'active' : ''}`}
+                          onClick={() => setCropFilter('')}
+                        >
+                          All Crops
+                        </button>
+                        {crops.map((c) => (
+                          <button
+                            key={c.id}
+                            className={`pane-item ${cropFilter === c.slug ? 'active' : ''}`}
+                            onClick={() => setCropFilter(cropFilter === c.slug ? '' : c.slug)}
+                          >
+                            {c.name}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  <div className="muted">
-                    {l.farmerName} • {l.region}
+
+                  <div className="pane-section">
+                    <button className="pane-section-header" onClick={() => setRegionsOpen((o) => !o)}>
+                      <span>All Regions ({regions.length})</span>
+                      <span>{regionsOpen ? '▾' : '▸'}</span>
+                    </button>
+                    {regionsOpen && (
+                      <div className="pane-list">
+                        <button
+                          className={`pane-item ${!regionFilter ? 'active' : ''}`}
+                          onClick={() => setRegionFilter('')}
+                        >
+                          All 16 Regions
+                        </button>
+                        {regions.map((r) => (
+                          <button
+                            key={r.id}
+                            className={`pane-item ${regionFilter === r.id ? 'active' : ''}`}
+                            onClick={() => setRegionFilter(regionFilter === r.id ? '' : r.id)}
+                          >
+                            {r.name}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  <div className="row-between">
-                    <span className={`badge ${l.perishable ? 'warn' : ''}`}>
-                      {l.freshnessDaysLeft > 0 ? `${l.freshnessDaysLeft}d freshness left` : 'Harvested today'}
-                    </span>
-                    <span className="muted">{l.quantityAvailable} {l.unit}(s) left</span>
+                </>
+              )}
+            </aside>
+
+            <div className="market-content">
+              <div className="toolbar">
+                <span className="muted">
+                  Showing {listings.length} active listing{listings.length === 1 ? '' : 's'}
+                </span>
+                <select
+                  style={{ width: 180, marginTop: 0 }}
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value as any)}
+                >
+                  <option value="distance">Sort: Distance</option>
+                  <option value="price">Sort: Price</option>
+                  <option value="freshness">Sort: Freshness</option>
+                </select>
+              </div>
+
+              <div className="grid">
+                {listings.map((l) => (
+                  <div className="card" key={l.id}>
+                    <div className="row-between">
+                      <h3>{l.crop}</h3>
+                      <span className="price">{l.price} / {l.unit}</span>
+                    </div>
+                    <div className="muted">
+                      {l.farmerName} • {l.region}
+                    </div>
+                    <div className="row-between">
+                      <span className={`badge ${l.perishable ? 'warn' : ''}`}>
+                        {l.freshnessDaysLeft > 0 ? `${l.freshnessDaysLeft}d freshness left` : 'Harvested today'}
+                      </span>
+                      <span className="muted">{l.quantityAvailable} {l.unit}(s) left</span>
+                    </div>
+                    <button
+                      className="btn"
+                      onClick={async () => {
+                        setDetail(await api.getListingDetail(l.id));
+                        setOrderQty('5');
+                      }}
+                    >
+                      Inspect & Order
+                    </button>
                   </div>
-                  <button
-                    className="btn"
-                    onClick={async () => {
-                      setDetail(await api.getListingDetail(l.id));
-                      setOrderQty('5');
-                    }}
-                  >
-                    Inspect & Order
-                  </button>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </>
+          </div>
         )}
 
         {tab === 'orders' && (
