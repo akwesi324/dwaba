@@ -142,7 +142,7 @@ export const MarketScreen: React.FC<Props> = ({ me, onRequireLogin, onOrderCreat
             style={[styles.chip, !selectedRegion && styles.chipActive]}
             onPress={() => setSelectedRegion('')}
           >
-            <Text style={[styles.chipText, !selectedRegion && styles.chipTextActive]}>All Ashanti</Text>
+            <Text style={[styles.chipText, !selectedRegion && styles.chipTextActive]}>All 16 Regions</Text>
           </TouchableOpacity>
           {regions.map((r) => (
             <TouchableOpacity
@@ -175,7 +175,7 @@ export const MarketScreen: React.FC<Props> = ({ me, onRequireLogin, onOrderCreat
       {loading ? (
         <View style={styles.center}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.muted}>Loading Ashanti fresh produce...</Text>
+          <Text style={styles.muted}>Loading Ghana fresh produce...</Text>
         </View>
       ) : error ? (
         <View style={styles.center}>

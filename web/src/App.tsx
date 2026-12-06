@@ -24,6 +24,7 @@ const DEMO_ACCOUNTS = [
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('market');
+  const [darkMode, setDarkMode] = useState(true);
   const [me, setMe] = useState<MeDto | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -124,6 +125,10 @@ export default function App() {
       setError(e?.message || 'Failed to load admin console.');
     }
   }, [me]);
+
+  useEffect(() => {
+    document.body.classList.toggle('dark', darkMode);
+  }, [darkMode]);
 
   useEffect(() => {
     loadMarket();
@@ -227,6 +232,9 @@ export default function App() {
           <button className={`nav-btn ${tab === 'account' ? 'active' : ''}`} onClick={() => setTab('account')}>
             {me ? `${me.role}: ${me.fullName || me.phone}` : 'Sign In'}
           </button>
+          <button className="theme-toggle" onClick={() => setDarkMode((d) => !d)}>
+            {darkMode ? '☀ Light' : '☾ Dark'}
+          </button>
         </nav>
       </header>
 
@@ -252,7 +260,7 @@ export default function App() {
             </div>
             <div className="toolbar">
               <button className={`chip ${!regionFilter ? 'active' : ''}`} onClick={() => setRegionFilter('')}>
-                All Ashanti Regions
+                All 16 Regions
               </button>
               {regions.map((r) => (
                 <button

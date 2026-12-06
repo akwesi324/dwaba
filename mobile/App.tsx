@@ -5,29 +5,36 @@ import { AccountScreen } from './src/screens/AccountScreen';
 import { FarmerListingsScreen } from './src/screens/FarmerListingsScreen';
 import { MarketScreen } from './src/screens/MarketScreen';
 import { OrdersScreen } from './src/screens/OrdersScreen';
-import { colors } from './src/theme';
+import { colors, darkColors, lightColors } from './src/theme';
 import { MeDto } from './src/types/api';
 
 type Tab = 'market' | 'orders' | 'sell' | 'account';
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('market');
+  const [darkMode, setDarkMode] = useState(true);
   const [me, setMe] = useState<MeDto | null>(null);
   const [ordersRefreshTick, setOrdersRefreshTick] = useState(0);
+  const activePalette = darkMode ? darkColors : lightColors;
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar style="light" />
-      <View style={styles.header}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: activePalette.bg }]}>
+      <StatusBar style={darkMode ? 'light' : 'dark'} />
+      <View style={[styles.header, { backgroundColor: '#14171A', borderBottomWidth: 1, borderBottomColor: '#10B981' }]}>
         <View>
           <Text style={styles.brand}>DWABA</Text>
           <Text style={styles.tagline}>Fresh Produce • Escrow • Logistics</Text>
         </View>
-        <TouchableOpacity style={styles.roleBadge} onPress={() => setTab('account')}>
-          <Text style={styles.roleBadgeText}>
-            {me ? `${me.role}: ${me.fullName || me.phone}` : 'Sign In'}
-          </Text>
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+          <TouchableOpacity style={styles.roleBadge} onPress={() => setDarkMode((d) => !d)}>
+            <Text style={styles.roleBadgeText}>{darkMode ? '☀' : '☾'}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.roleBadge} onPress={() => setTab('account')}>
+            <Text style={styles.roleBadgeText}>
+              {me ? `${me.role}: ${me.fullName || me.phone}` : 'Sign In'}
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <View style={styles.body}>
