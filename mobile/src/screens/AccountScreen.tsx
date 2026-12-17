@@ -240,6 +240,7 @@ export const AccountScreen: React.FC<Props> = ({ me, onAuthChange }) => {
           </View>
         </>
       )}
+      <Text style={[styles.muted, { textAlign: 'center' }]}>© 2026 MaskedOps. All rights reserved.</Text>
     </ScrollView>
   );
 };
