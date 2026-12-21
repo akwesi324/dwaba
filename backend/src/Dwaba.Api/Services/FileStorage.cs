@@ -4,7 +4,7 @@ using Microsoft.Extensions.Options;
 namespace Dwaba.Api.Services;
 
 /// <summary>Local-disk blob storage for produce photos. Keys are relative and validated so no
-/// request can escape the root. Swap for S3/Supabase storage without touching the controllers.</summary>
+/// request can escape the root. Swap for Neon or S3 object storage without touching the controllers.</summary>
 public interface IFileStorage
 {
     Task<string> SaveAsync(string folder, string extension, byte[] bytes, CancellationToken ct = default);
