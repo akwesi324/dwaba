@@ -1,3 +1,4 @@
+import Stage from './Stage';
 import React, { useCallback, useEffect, useState } from 'react';
 import { api, getApiBaseUrl, setApiBaseUrl, setAuthToken } from './api';
 import {
@@ -248,6 +249,19 @@ export default function App() {
           {darkMode ? '☀ Light' : '☾ Dark'}
         </button>
       </nav>
+
+      {tab === 'market' && (
+        <section className="stall">
+          <div className="awning" aria-hidden="true" />
+          <p className="stall-word" aria-hidden="true">fresh</p>
+          <Stage className="stall-fruit" />
+          <div className="stall-copy">
+            <h2>From the farm to your kitchen, by name</h2>
+            <p>Buy from farmers in all 16 regions. Your payment is held until the order arrives.</p>
+          </div>
+          <ul className="tags">{listings.slice(0, 3).map((l) => <li key={l.id}><b>{l.crop}</b><span>{l.price} a {l.unit.toLowerCase()}</span></li>)}</ul>
+        </section>
+      )}
 
       <main className="main">
         {!import.meta.env.DEV && <p className="muted">View-only demo with sample data. Sign in with a demo account to see each role.</p>}
