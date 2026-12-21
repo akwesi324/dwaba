@@ -83,13 +83,44 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+// The public demo can be looked at but not changed: sign-in codes are shown on screen there, so any
+// visitor can open any demo account. Only the built-in demo numbers may sign in, so nobody leaves a real one.
+if (app.Configuration.GetValue<bool>("Demo:ViewOnly"))
+{
+    app.Use(async (ctx, next) =>
+    {
+        var path = ctx.Request.Path;
+        if (path.StartsWithSegments("/api/auth/request-otp") || path.StartsWithSegments("/api/auth/verify-otp"))
+        {
+            ctx.Request.EnableBuffering(bufferThreshold: 4096, bufferLimit: 4096);
+            var body = await new StreamReader(ctx.Request.Body, leaveOpen: true).ReadToEndAsync();
+            ctx.Request.Body.Position = 0;
+            if (System.Text.RegularExpressions.Regex.IsMatch(body, "\"phone\"\\s*:\\s*\"(?:\\+233|0)20000\\d{4}\"", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+            {
+                await next();
+                return;
+            }
+        }
+        else if (HttpMethods.IsGet(ctx.Request.Method) || HttpMethods.IsHead(ctx.Request.Method) || HttpMethods.IsOptions(ctx.Request.Method))
+        {
+            await next();
+            return;
+        }
+        const string why = "This is a view-only demo. Use one of the demo accounts; changes are switched off.";
+        ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+        await ctx.Response.WriteAsJsonAsync(new { message = why, error = why, title = why, detail = why });
+    });
+}
+
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGet("/", () => Results.Content(
+var site = Path.Combine(app.Environment.ContentRootPath, "wwwroot", "index.html");
+if (File.Exists(site)) app.MapGet("/", () => Results.File(site, "text/html"));
+else app.MapGet("/", () => Results.Content(
     "<!doctype html><meta charset=utf-8><title>Dwaba API</title>" +
     "<style>body{font-family:system-ui;max-width:640px;margin:48px auto;padding:0 16px;color:#2a1a10}" +
     "a{color:#8a5a2b}</style><h1>Dwaba API</h1>" +

@@ -250,6 +250,7 @@ export default function App() {
       </nav>
 
       <main className="main">
+        {!import.meta.env.DEV && <p className="muted">View-only demo with sample data. Sign in with a demo account to see each role.</p>}
         {banner && <div className="ok-banner">{banner}</div>}
         {error && <div className="alert">{error}</div>}
 
@@ -557,13 +558,13 @@ export default function App() {
 
         {tab === 'account' && (
           <div className="grid">
-            <div className="card">
+            {import.meta.env.DEV && <div className="card">
               <h3>Backend API URL</h3>
               <input className="input" value={apiUrl} onChange={(e) => setApiUrl(e.target.value)} />
               <button className="btn secondary" onClick={() => { setApiBaseUrl(apiUrl); notify(`API URL set to ${getApiBaseUrl()}`); }}>
                 Save API URL
               </button>
-            </div>
+            </div>}
 
             {me ? (
               <div className="card">

@@ -13,7 +13,8 @@ import {
   VerificationItemDto,
 } from './types';
 
-let baseUrl = 'http://localhost:5080';
+// Hosted, the site and the API share one address. In development the API is a separate server.
+let baseUrl = import.meta.env.DEV ? 'http://localhost:5080' : '';
 let token: string | null = null;
 
 export function setApiBaseUrl(url: string) {
