@@ -6,4 +6,4 @@ Fresh produce marketplace for farmers, buyers and drivers, with order, delivery 
 - `web/`: React and Vite
 - `mobile/`: React Native and Expo
 
-<img src="web/public/black-ninja.svg" alt="" width="44" align="middle"> © 2026 MaskedOps. All rights reserved.
+<img src="web/public/black-ninja.svg" alt="" width="44" align="middle"> © 2026 Masked Group. All rights reserved.
