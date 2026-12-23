@@ -1,3 +1,4 @@
+import { startGuide } from './masked-guide';
 import Stage from './Stage';
 import React, { useCallback, useEffect, useState } from 'react';
 import { api, getApiBaseUrl, setApiBaseUrl, setAuthToken } from './api';
@@ -176,6 +177,20 @@ export default function App() {
     }
   };
 
+  // Masked Group starting guide: once per account on this device, after signing in. The Guide button reopens it.
+  const guide = (force = false) => {
+    if (!me) return;
+    startGuide({ id: `dwaba:${me.userId}`, accent: '#1b4332', force, steps: [
+      { title: `Welcome${me.fullName ? `, ${me.fullName}` : ''}`, body: `Dwaba is a fresh produce marketplace for farmers, buyers and drivers. You are signed in as a ${me.role.toLowerCase()}.` },
+      { title: 'Market', body: 'Browse harvests and sort them by distance, price or freshness.', target: '[data-guide="market"]' },
+      { title: 'Orders and payment', body: 'Follow each order through delivery. Payment is held until the order is complete.', target: '[data-guide="orders"]' },
+      ...(me.role === 'Farmer' ? [{ title: 'Your harvests', body: 'List what you have harvested so buyers can find it.', target: '[data-guide="harvests"]' }] : []),
+      ...(me.role === 'Admin' ? [{ title: 'Admin console', body: 'Verify farmers and review users and orders across the marketplace.', target: '[data-guide="admin"]' }] : []),
+      { title: 'Your account', body: 'Your profile and sign out. The Guide button opens this again.', target: '[data-guide="account"]' },
+    ] });
+  };
+  useEffect(() => { const t = setTimeout(() => guide(), 700); return () => clearTimeout(t); }, [me?.userId]);
+
   const placeOrder = async () => {
     if (!detail) return;
     if (!me) {
@@ -230,21 +245,22 @@ export default function App() {
       </header>
 
       <nav className="navbar">
-        <button className={`nav-btn ${tab === 'market' ? 'active' : ''}`} onClick={() => setTab('market')}>
+        <button data-guide="market" className={`nav-btn ${tab === 'market' ? 'active' : ''}`} onClick={() => setTab('market')}>
           Market
         </button>
-        <button className={`nav-btn ${tab === 'orders' ? 'active' : ''}`} onClick={() => setTab('orders')}>
+        <button data-guide="orders" className={`nav-btn ${tab === 'orders' ? 'active' : ''}`} onClick={() => setTab('orders')}>
           Orders & Escrow
         </button>
-        <button className={`nav-btn ${tab === 'harvests' ? 'active' : ''}`} onClick={() => setTab('harvests')}>
+        <button data-guide="harvests" className={`nav-btn ${tab === 'harvests' ? 'active' : ''}`} onClick={() => setTab('harvests')}>
           Farmer Harvests
         </button>
-        <button className={`nav-btn ${tab === 'admin' ? 'active' : ''}`} onClick={() => setTab('admin')}>
+        <button data-guide="admin" className={`nav-btn ${tab === 'admin' ? 'active' : ''}`} onClick={() => setTab('admin')}>
           Admin Console
         </button>
-        <button className={`nav-btn ${tab === 'account' ? 'active' : ''}`} onClick={() => setTab('account')}>
+        <button data-guide="account" className={`nav-btn ${tab === 'account' ? 'active' : ''}`} onClick={() => setTab('account')}>
           {me ? `${me.role}: ${me.fullName || me.phone}` : 'Sign In'}
         </button>
+        {me && <button className="theme-toggle" data-guide-replay onClick={() => guide(true)}>Guide</button>}
         <button className="theme-toggle" onClick={() => setDarkMode((d) => !d)}>
           {darkMode ? '☀ Light' : '☾ Dark'}
         </button>
