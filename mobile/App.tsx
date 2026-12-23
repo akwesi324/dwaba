@@ -6,6 +6,7 @@ import { FarmerListingsScreen } from './src/screens/FarmerListingsScreen';
 import { MarketScreen } from './src/screens/MarketScreen';
 import { OrdersScreen } from './src/screens/OrdersScreen';
 import { colors, darkColors, lightColors } from './src/theme';
+import { StartingGuide, showStartingGuide } from './src/components/StartingGuide';
 import { MeDto } from './src/types/api';
 
 type Tab = 'market' | 'orders' | 'sell' | 'account';
@@ -29,6 +30,9 @@ export default function App() {
           <TouchableOpacity style={styles.roleBadge} onPress={() => setDarkMode((d) => !d)}>
             <Text style={styles.roleBadgeText}>{darkMode ? '☀' : '☾'}</Text>
           </TouchableOpacity>
+          {me && <TouchableOpacity style={styles.roleBadge} onPress={showStartingGuide} accessibilityRole="button" accessibilityLabel="Starting guide">
+            <Text style={styles.roleBadgeText}>?</Text>
+          </TouchableOpacity>}
           <TouchableOpacity style={styles.roleBadge} onPress={() => setTab('account')}>
             <Text style={styles.roleBadgeText}>
               {me ? `${me.role}: ${me.fullName || me.phone}` : 'Sign In'}
@@ -59,6 +63,13 @@ export default function App() {
           <FarmerListingsScreen me={me} onRequireLogin={() => setTab('account')} />
         )}
         {tab === 'account' && <AccountScreen me={me} onAuthChange={setMe} />}
+        <StartingGuide id={me ? `dwaba:${me.userId}` : null} accent="#1B4332" steps={[
+          { title: `Welcome${me?.fullName ? `, ${me.fullName}` : ''}`, body: `Dwaba is a fresh produce marketplace for farmers, buyers and drivers. You are signed in as a ${(me?.role ?? '').toLowerCase()}.` },
+          { title: 'Market', body: 'Browse harvests near you and order what you need.' },
+          { title: 'Orders', body: 'Follow each order through delivery. Payment is held until the order is complete.' },
+          ...(me?.role === 'Farmer' ? [{ title: 'Harvests', body: 'List what you have harvested so buyers can find it.' }] : []),
+          { title: 'Account', body: 'Your profile and sign out. The ? button at the top opens this guide again.' },
+        ]} />
       </View>
 
       <View style={styles.tabBar}>
